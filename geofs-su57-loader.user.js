@@ -2,7 +2,7 @@
 // @name         GeoFS 4.0 Su-57 Felon Loader
 // @namespace    local.geofs.su57
 // @version      2.0.0
-// @description  Lightweight loader (Bespoke-style) that pulls the Sukhoi Su-57 Felon 3D model, aircraft menu entry, and interactive glass cockpit straight from your GitHub repository.
+// @description  Lightweight loader that pulls the Sukhoi Su-57 Felon 3D model, aircraft menu entry, and interactive glass cockpit straight from your GitHub repository.
 // @match        https://www.geo-fs.com/geofs.php*
 // @match        https://*.geo-fs.com/geofs.php*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=geo-fs.com
