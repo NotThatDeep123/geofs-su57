@@ -1,0 +1,12 @@
+{
+  "name": "Sukhoi Su-57 Felon",
+  "version": "2.0.0",
+  "menuId": "57057",
+  "donorAircraftId": "27",
+  "model": "models/su57_felon.glb",
+  "thumbnail": "models/su57_thumb.png",
+  "scripts": [
+    "src/cockpit.js",
+    "src/su57.js"
+  ]
+}
