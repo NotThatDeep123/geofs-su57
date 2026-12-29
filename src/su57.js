@@ -194,18 +194,82 @@
         }
     }
 
+    function setPrimitiveShow(prim, show) {
+        if (!prim || prim === su57Model) return false;
+        let touched = false;
+        try {
+            if (prim.entity) {
+                if (prim.entity.show !== show) {
+                    prim.entity.show = show;
+                    touched = true;
+                }
+            }
+            if ('show' in prim && prim.show !== show) {
+                prim.show = show;
+                touched = true;
+            }
+            if (!show && !prim.entity && prim.show !== false) {
+                prim.show = false;
+                touched = true;
+            }
+            if (!show) hiddenModels.add(prim);
+        } catch (_) {}
+        return touched;
+    }
+
     function setDonorVisibility(show) {
         const ac = window.geofs && window.geofs.aircraft && window.geofs.aircraft.instance;
-        if (!ac || !Array.isArray(ac.models)) return;
-        for (const m of ac.models) {
-            if (!m || m === su57Model) continue;
-            try {
-                if (m.entity) m.entity.show = show;
-                else m.show = show;
-                if (!show) hiddenModels.add(m);
-            } catch (_) {}
+        if (!ac) return;
+
+        // 1. Hide/show primitives in ac.models (may be undefined entries for async glTF 2.0 loads!)
+        if (Array.isArray(ac.models)) {
+            for (const m of ac.models) {
+                setPrimitiveShow(m, show);
+            }
         }
-        if (show) hiddenModels.clear();
+
+        // 2. Walk ALL ac.parts (catches async-loaded geofs.api.Model._model primitives, gear,
+        //    afterburners, liveries, cockpit parts, and parts animated by justhide!)
+        if (ac.parts && typeof ac.parts === 'object') {
+            for (const part of Object.values(ac.parts)) {
+                if (!part) continue;
+                const mWrap = part['3dmodel'];
+                if (mWrap) {
+                    if (mWrap._model) {
+                        setPrimitiveShow(mWrap._model, show);
+                    }
+                    if (typeof mWrap.setVisibility === 'function') {
+                        try { mWrap.setVisibility(show); } catch (_) {}
+                    }
+                    if (mWrap._model && window.geofs && window.geofs.api && typeof window.geofs.api.setModelVisibility === 'function') {
+                        try { window.geofs.api.setModelVisibility(mWrap._model, show); } catch (_) {}
+                    }
+                }
+                const obj = part.object3d;
+                if (obj && obj.model && obj.model !== su57Model) {
+                    if (obj.model._model) {
+                        setPrimitiveShow(obj.model._model, show);
+                    } else {
+                        setPrimitiveShow(obj.model, show);
+                    }
+                    if (typeof obj.model.setVisibility === 'function') {
+                        try { obj.model.setVisibility(show); } catch (_) {}
+                    }
+                }
+            }
+        }
+
+        // 3. Also silence donor aircraft lights/afterburner heat blur if exposed
+        if (!show && Array.isArray(ac.lights)) {
+            for (const l of ac.lights) {
+                if (l && l.primitive) setPrimitiveShow(l.primitive, false);
+                if (l && l.pointLight) setPrimitiveShow(l.pointLight, false);
+            }
+        }
+
+        if (show) {
+            restoreAllHiddenModels();
+        }
     }
 
     function restoreAllHiddenModels() {
