@@ -20,7 +20,7 @@
         thumbUrl: userCfg.thumbUrl || (repoBase + (manifest.thumbnail || 'models/su57_thumb.png')),
         autoEnable: false,
         hideInCockpit: true,
-        enableCockpitUI: true,
+        enableCockpitUI: false,
         scale: 1.0,
         zOffset: 0.0,
         yOffset: 0.0,
@@ -340,16 +340,17 @@
         }
 
         if (ac.id !== lastDonorId) lastDonorId = ac.id;
-        setDonorVisibility(false);
 
         const inCockpit = isCockpitView();
-        setCockpitOverlay(inCockpit);
+        setCockpitOverlay(false);
 
         if (CONFIG.hideInCockpit && inCockpit) {
             su57Model.show = false;
+            setDonorVisibility(true);
             return;
         }
 
+        setDonorVisibility(false);
         su57Model.show = true;
         const targetLLA = offsetLLA(lla, htr, CONFIG.xOffset, CONFIG.yOffset, CONFIG.zOffset);
         const h = htr[0] + autoYawFixDeg + CONFIG.yawOffsetDeg;
@@ -534,9 +535,6 @@
             title.style.cssText = 'font-weight:700;font-size:12px;opacity:0.9;margin-bottom:2px;';
 
             panel.appendChild(title);
-            panel.appendChild(mkBtn('Cycle Cockpit Mode', () => {
-                if (window.geofsSu57Cockpit) window.geofsSu57Cockpit.cycleMode();
-            }));
             panel.appendChild(mkBtn('Rotate +90° (Yaw Fix)', rotate90));
             panel.appendChild(mkBtn('Height +0.5m', () => { CONFIG.zOffset += 0.5; showToast(`zOffset: ${CONFIG.zOffset.toFixed(1)}m`); }));
             panel.appendChild(mkBtn('Height -0.5m', () => { CONFIG.zOffset -= 0.5; showToast(`zOffset: ${CONFIG.zOffset.toFixed(1)}m`); }));
