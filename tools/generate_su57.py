@@ -8,8 +8,9 @@ Real-world dimensions matched:
   Wing TE sweep:       -14 deg swept forward
   Total lifting area:  ~78 m^2
   Vertical tail cant:   27 deg outward
-  Engine spacing:       2.96 m center-to-center (y = +-1.48 m)
-  Main gear track:      3.84 m (y = +-1.92 m)
+  Engine spacing:       2.56 m center-to-center (y = +-1.28 m)
+  Intake mouth width:   ~0.90 m each, canted trapezoidal w/ RAM radar blocker
+  Main gear track:      3.52 m (y = +-1.76 m)
 
 Drafting coordinates (right-handed, meters, origin near CG):
   +X = forward (nose)
@@ -258,26 +259,28 @@ def catmull_rom_resample(points: np.ndarray, n_out: int) -> np.ndarray:
 # ---------------------------------------------------------------------------
 def build_fuselage_and_radome():
     """Sleek flattened-oval ogive nose + sharp continuous stealth chine + wide lifting-body."""
+    # Sleek center-core fuselage (hw ~0.82–0.92 m at intake station so intakes are 100% open & unobstructed!)
+    # Blended lifting-body width comes authentically from the nacelles, intakes, LEVCONs, and wing roots.
     # (x, half_width, z_top, z_bot, z_chine, top_p, bot_p, pinch)
     raw = np.array([
         [10.05, 0.014,  0.035,  0.005,  0.020, 0.85, 0.85, 0.25],  # nose pitot base
-        [ 9.65, 0.185,  0.155, -0.105,  0.018, 0.88, 0.90, 0.50],
-        [ 8.95, 0.420,  0.320, -0.250,  0.018, 0.90, 0.94, 0.65],
-        [ 8.10, 0.640,  0.485, -0.370,  0.025, 0.92, 0.96, 0.72],
-        [ 7.15, 0.820,  0.635, -0.455,  0.038, 0.94, 1.00, 0.82],  # radome seam
-        [ 6.10, 0.990,  0.765, -0.500,  0.055, 0.96, 1.15, 0.86],  # IRST/windshield front
-        [ 4.95, 1.220,  0.835, -0.530,  0.078, 1.02, 1.32, 0.88],  # cockpit mid
-        [ 3.65, 1.660,  0.840, -0.555,  0.095, 1.18, 1.50, 0.90],  # behind cockpit, wide chine
-        [ 2.25, 2.080,  0.805, -0.575,  0.095, 1.35, 1.75, 0.92],  # wing/LEVCON shoulder
-        [ 0.60, 2.280,  0.745, -0.585,  0.080, 1.50, 1.90, 0.92],  # mid lifting body / main bay
-        [-1.35, 2.310,  0.690, -0.580,  0.062, 1.60, 1.92, 0.90],  # flat weapons bay tunnel
-        [-3.45, 2.240,  0.625, -0.545,  0.048, 1.55, 1.85, 0.88],  # aft wing root
-        [-5.10, 2.000,  0.540, -0.460,  0.042, 1.40, 1.65, 0.82],  # narrowing to twin booms
-        [-6.35, 1.320,  0.460, -0.355,  0.048, 1.20, 1.40, 0.72],  # valley between nozzles
-        [-7.35, 0.620,  0.395, -0.250,  0.062, 0.96, 1.05, 0.56],  # tail sting root
-        [-8.45, 0.395,  0.320, -0.155,  0.078, 0.92, 0.96, 0.44],
-        [-9.40, 0.235,  0.245, -0.060,  0.088, 0.88, 0.88, 0.34],
-        [-10.05, 0.080, 0.175,  0.035,  0.100, 0.82, 0.82, 0.24],  # L402 ECM sting tip
+        [ 9.65, 0.175,  0.150, -0.105,  0.018, 0.88, 0.90, 0.50],
+        [ 8.95, 0.380,  0.310, -0.240,  0.018, 0.90, 0.94, 0.65],
+        [ 8.10, 0.560,  0.475, -0.360,  0.025, 0.92, 0.96, 0.72],
+        [ 7.15, 0.700,  0.625, -0.440,  0.038, 0.94, 1.00, 0.80],  # radome seam
+        [ 6.10, 0.810,  0.750, -0.485,  0.055, 0.96, 1.15, 0.84],  # IRST/windshield front
+        [ 4.95, 0.870,  0.820, -0.515,  0.078, 1.04, 1.32, 0.84],  # cockpit mid
+        [ 3.65, 0.840,  0.830, -0.535,  0.095, 1.18, 1.50, 0.80],  # tapers cleanly for intakes!
+        [ 2.25, 0.820,  0.795, -0.550,  0.092, 1.32, 1.72, 0.74],  # clear boundary-layer gap beside intakes
+        [ 0.60, 0.960,  0.745, -0.560,  0.078, 1.48, 1.90, 0.78],  # central tandem weapons bay core
+        [-1.35, 1.020,  0.690, -0.555,  0.060, 1.55, 1.92, 0.80],  # central weapons bay tunnel
+        [-3.45, 0.960,  0.625, -0.525,  0.046, 1.50, 1.85, 0.76],  # aft between nacelles
+        [-5.10, 0.840,  0.545, -0.445,  0.042, 1.35, 1.65, 0.70],  # narrowing to tail sting
+        [-6.35, 0.680,  0.465, -0.345,  0.048, 1.15, 1.35, 0.62],  # valley between nozzles
+        [-7.35, 0.500,  0.395, -0.245,  0.062, 0.96, 1.05, 0.54],  # tail sting root
+        [-8.45, 0.345,  0.320, -0.150,  0.078, 0.92, 0.96, 0.44],
+        [-9.40, 0.215,  0.245, -0.060,  0.088, 0.88, 0.88, 0.34],
+        [-10.05, 0.075, 0.175,  0.035,  0.100, 0.82, 0.82, 0.24],  # L402 ECM sting tip
     ], dtype=np.float64)
 
     stations = catmull_rom_resample(raw, 60)
@@ -310,6 +313,20 @@ def build_fuselage_and_radome():
     fuselage = loft_rings([make_section_ring(r) for r in body_rows], close_loop=True, cap_start=True, cap_end=True)
     # Pale off-white / light blue-grey radome matching production Su-57!
     radome = loft_rings([make_section_ring(r) for r in radome_rows], close_loop=True, cap_start=True, cap_end=True)
+    # Wide flat blended dorsal deck/LERX bridging the cockpit spine cleanly to the wing roots above the intakes!
+    deck_l = build_lofted_surface([
+        (5.15,  0.80, 0.09, 1.50, 0.08, 0.002),
+        (3.85,  1.02, 0.11, 2.95, 0.12, 0.003),
+        (2.45,  1.38, 0.10, 8.10, 0.24, 0.005),
+        (2.05,  1.72, 0.09, 7.90, 0.34, 0.008),
+    ], n_half=12)
+    deck_r = build_lofted_surface([
+        (2.05, -1.72, 0.09, 7.90, 0.34, 0.008),
+        (2.45, -1.38, 0.10, 8.10, 0.24, 0.005),
+        (3.85, -1.02, 0.11, 2.95, 0.12, 0.003),
+        (5.15, -0.80, 0.09, 1.50, 0.08, 0.002),
+    ], n_half=12)
+    fuselage = merge_meshes([fuselage, deck_l, deck_r])
     return fuselage, radome
 
 
@@ -364,16 +381,16 @@ def build_cockpit_and_canopy():
 
 
 def build_nacelle(side: int = 1):
-    """Widely-spaced engine tunnel nacelle (y = +-1.48 m, 2.96 m apart)."""
-    yc = side * 1.48
+    """Sleek widely-spaced engine tunnel nacelle (starts cleanly behind intake duct & radar blocker!)."""
+    yc = side * 1.28
     raw = np.array([
-        [ 2.75, 0.56, -0.20, 0.35, 0.33],
-        [ 1.85, 0.67, -0.16, 0.45, 0.40],
-        [ 0.25, 0.74, -0.10, 0.55, 0.46],
-        [-1.85, 0.77, -0.05, 0.61, 0.48],
-        [-4.10, 0.76, -0.02, 0.60, 0.49],
-        [-5.75, 0.69, -0.01, 0.57, 0.49],
-        [-6.95, 0.61,  0.00, 0.56, 0.53],
+        [ 1.38, 0.50, -0.14, 0.34, 0.33],
+        [ 0.90, 0.58, -0.11, 0.43, 0.38],
+        [ 0.10, 0.62, -0.09, 0.49, 0.42],
+        [-1.85, 0.64, -0.05, 0.54, 0.44],
+        [-4.10, 0.62, -0.02, 0.53, 0.45],
+        [-5.75, 0.57, -0.01, 0.51, 0.46],
+        [-6.95, 0.54,  0.00, 0.51, 0.50],
     ], dtype=np.float64)
     stations = catmull_rom_resample(raw, 28)
     n_t = 32
@@ -389,60 +406,104 @@ def build_nacelle(side: int = 1):
 
 
 def build_intake_and_side_bay(side: int = 1):
-    """Boxy-trapezoidal caret stealth intake with boundary-layer splitter gap + side weapons bay bulge."""
-    yc = side * 1.48
+    """Realistic canted semi-elliptical/trapezoidal Su-57 intake (~0.90m wide) with:
+    - raked knife-edge caret outer lip & dark RAM trim ring
+    - recessed semi-S-duct interior
+    - coaxial radial radar blocker grille (bullet hub + 12 RAM guide vanes)
+    - visible boundary-layer diverter gap & low-profile side weapons bay fairing
+    """
+    yc = side * 1.28
 
-    def rect_ring(x_top, x_bot, half_w, z_top, z_bot, slant=0.14):
-        pts = [
-            (x_top, -side * (half_w - slant), z_top),
-            (x_top,  side * (half_w + 0.03), z_top - 0.05),
-            (x_top - 0.06, side * (half_w + 0.05), 0.5 * (z_top + z_bot)),
-            (x_bot,  side * (half_w - 0.04), z_bot),
-            (x_bot, -side * (half_w + 0.03), z_bot + 0.05),
-            (x_bot + 0.08, -side * (half_w + 0.05), 0.5 * (z_top + z_bot) + 0.02),
-        ]
-        # Consistent outward winding
-        pts = pts[::-1]
+    def canted_ring(x_top_in, x_top_out, x_bot_in, x_bot_out, half_w, z_top, z_bot, inset=0.0):
+        """12-point beveled canted trapezoidal inlet cross-section (outward wall cant ~18 deg)."""
+        # Local coordinates (u in [-1, 1] width, v in [-1, 1] height)
+        # Apply outward cant so top-outer tucks nicely under chine/LEVCON while bottom-outer matches wing blend
+        hw = max(0.18, half_w - inset)
+        zt = z_top - inset
+        zb = z_bot + inset
+        zc = 0.5 * (zt + zb)
+        hh = 0.5 * (zt - zb)
+        # 12 rounded-chamfer parallelogram points around the inlet mouth
+        angles = np.linspace(0.0, 2.0 * np.pi, 16, endpoint=False)
+        pts = []
+        for a in angles:
+            ca, sa = math.cos(a), math.sin(a)
+            # Superellipse n=3.2 gives authentic rounded-bevel stealth trapezoid!
+            su = math.copysign(abs(ca) ** 0.62, ca)  # -1 = inboard, +1 = outboard
+            sv = math.copysign(abs(sa) ** 0.66, sa)  # -1 = bottom,  +1 = top
+            # Slant outer wall inward toward top (parallel to ~20 deg stealth planform angle!)
+            cant_shift = -0.10 * sv if su > 0 else 0.02 * sv
+            y = yc + side * (hw * su + cant_shift)
+            # Slight downward arch on outer lip corner
+            z = zc + hh * sv - (0.04 if su > 0.4 and sv > 0.2 else 0.0)
+            # Rake top-inner forward, bottom-outer back (signature Su-57 caret rake!)
+            tf = 0.5 * (sv + 1.0)
+            of = 0.5 * (su + 1.0)
+            x_in = x_bot_in + tf * (x_top_in - x_bot_in)
+            x_out = x_bot_out + tf * (x_top_out - x_bot_out)
+            x = x_in + of * (x_out - x_in)
+            pts.append((x, y, z))
+        # Ensure consistent outward winding for both port (+1) and starboard (-1)
         if side < 0:
             pts = pts[::-1]
-        arr = np.asarray(pts, dtype=np.float64)
-        arr[:, 1] += yc
-        return arr
+        return np.asarray(pts, dtype=np.float64)
 
-    outer = loft_rings([
-        rect_ring(3.25, 2.38, 0.56,  0.10, -0.58, 0.14),
-        rect_ring(2.40, 1.90, 0.64,  0.16, -0.60, 0.12),
-        rect_ring(1.20, 1.00, 0.70,  0.24, -0.58, 0.08),
-        rect_ring(-0.20, -0.20, 0.74, 0.30, -0.54, 0.06),
-    ], close_loop=True, cap_start=False, cap_end=True, auto_outward=False)
+    # Smooth outer cowl flowing back into the sleek engine nacelle (NO boxy slab!)
+    outer_rings = [
+        canted_ring(3.22, 2.98, 2.52, 2.34, 0.45,  0.03, -0.55, inset=0.00),  # sharp front inlet edge
+        canted_ring(2.75, 2.58, 2.18, 2.04, 0.49,  0.08, -0.56, inset=0.00),  # smooth widening cheek
+        canted_ring(1.90, 1.80, 1.55, 1.48, 0.54,  0.14, -0.55, inset=0.00),  # transitioning to nacelle
+        canted_ring(0.75, 0.72, 0.65, 0.65, 0.59,  0.22, -0.51, inset=0.00),  # blended into engine tunnel
+    ]
+    outer = loft_rings(outer_rings, close_loop=True, cap_start=False, cap_end=True, auto_outward=False)
 
-    # Dark recessed S-duct interior
-    inner = loft_rings([
-        rect_ring(3.10, 2.46, 0.44,  0.00, -0.45, 0.10),
-        rect_ring(2.15, 2.08, 0.36, -0.02, -0.37, 0.08),
-    ], close_loop=True, cap_start=False, cap_end=True, auto_outward=False)
+    # Crisp dark RAM-coated leading lip bezel right around the intake aperture
+    lip_front = canted_ring(3.24, 3.00, 2.54, 2.36, 0.455, 0.035, -0.555, inset=0.00)
+    lip_inner = canted_ring(3.16, 2.94, 2.49, 2.33, 0.44,  0.02, -0.535, inset=0.045)
+    lip = loft_rings([lip_front, lip_inner], close_loop=True, cap_start=False, cap_end=False, auto_outward=False)
 
-    # Vertical boundary-layer splitter gap plate separating intake from fuselage
-    sx = side * 0.90
-    splitter = make_box((2.25, sx - 0.025, -0.52), (3.18, sx + 0.025, 0.08))
+    # Deep recessed dark semi-S-duct interior tunnel
+    inner_rings = [
+        canted_ring(3.16, 2.94, 2.49, 2.33, 0.44,  0.02, -0.535, inset=0.045),
+        canted_ring(2.35, 2.25, 2.00, 1.92, 0.40,  0.00, -0.47,  inset=0.055),
+        canted_ring(1.45, 1.42, 1.38, 1.36, 0.36,  0.03, -0.41,  inset=0.055),
+    ]
+    inner = loft_rings(inner_rings, close_loop=True, cap_start=False, cap_end=True, auto_outward=False)
 
-    # Signature triangular side weapons-bay fairing bulge outboard of each engine intake
+    # Signature Su-57 coaxial radial radar blocker grille inside dark duct (~12 RAM vanes + central bullet cone)
+    blocker_parts = [
+        make_cylinder((1.88, yc, -0.24), (2.52, yc, -0.24), 0.11, 0.03, n_seg=12),  # spinner bullet
+    ]
+    for k in range(12):
+        ang = (2.0 * np.pi * k) / 12.0
+        dy = 0.36 * math.cos(ang)
+        dz = 0.24 * math.sin(ang)
+        blocker_parts.append(make_cylinder((2.08, yc + 0.05 * math.cos(ang), -0.24 + 0.04 * math.sin(ang)),
+                                           (2.22, yc + dy, -0.24 + dz), 0.022, 0.018, n_seg=6))
+    radar_blocker = merge_meshes(blocker_parts)
+
+    # Subtle recessed vertical boundary-layer diverter plate (keeps visible gap between intake & fuselage!)
+    sx = side * 0.85
+    splitter = make_box((2.35, sx - 0.018, -0.46), (2.92, sx + 0.018, 0.02))
+
+    # Low-profile triangular side weapons-bay fairing (RVV-MD2), tucked snugly behind intake cheek
     sb_raw = np.array([
-        [ 0.55, side * 2.12, -0.24, 0.10, 0.10],
-        [-0.35, side * 2.24, -0.24, 0.24, 0.22],
-        [-2.45, side * 2.26, -0.22, 0.24, 0.22],
-        [-3.45, side * 2.14, -0.20, 0.10, 0.10],
+        [ 0.45, side * 1.78, -0.22, 0.06, 0.06],
+        [-0.35, side * 1.85, -0.22, 0.15, 0.16],
+        [-2.25, side * 1.86, -0.20, 0.15, 0.16],
+        [-3.25, side * 1.78, -0.18, 0.06, 0.06],
     ], dtype=np.float64)
     th = np.linspace(0, 2 * np.pi, 14, endpoint=False)
     sb_rings = [np.stack([np.full_like(th, r[0]), r[1] + r[3] * np.cos(th), r[2] + r[4] * np.sin(th)], axis=-1) for r in sb_raw]
     side_bay = loft_rings(sb_rings, close_loop=True, cap_start=True, cap_end=True)
 
-    return outer, inner, splitter, side_bay
+    duct_with_lip = merge_meshes([lip, inner, radar_blocker])
+    return outer, duct_with_lip, splitter, side_bay
 
 
 def build_nozzle(side: int = 1):
-    """AL-41F1 / Izdeliye-30 titanium collar + 12-petal serrated 3D TVC nozzle (~0.98 m exit diameter)."""
-    yc = side * 1.48
+    """AL-41F1 / Izdeliye-30 titanium collar + 12-petal serrated 3D TVC nozzle (~0.94 m exit diameter)."""
+    yc = side * 1.28
     zc = 0.00
     n_t = 48
     th = np.linspace(0.0, 2.0 * np.pi, n_t, endpoint=False)
@@ -450,12 +511,12 @@ def build_nozzle(side: int = 1):
     sawtooth = 0.18 * np.abs(np.cos(6.0 * th))
 
     spec = [
-        (-6.75, 0.61, 0.0),
-        (-7.22, 0.58, 0.0),
-        (-7.68, 0.54, 0.0),
-        (-8.28, 0.48, 1.0),
-        (-8.18, 0.42, 0.45),
-        (-7.35, 0.40, 0.0),
+        (-6.75, 0.56, 0.0),
+        (-7.22, 0.53, 0.0),
+        (-7.68, 0.50, 0.0),
+        (-8.28, 0.45, 1.0),
+        (-8.18, 0.39, 0.45),
+        (-7.35, 0.37, 0.0),
     ]
     rings = []
     for xb, rad, ts in spec:
@@ -469,24 +530,21 @@ def build_nozzle(side: int = 1):
 
     nozzle = loft_rings(rings, close_loop=True, cap_start=False, cap_end=True, uv_fn=nozzle_uv, auto_outward=False)
 
-    ab0 = np.stack([np.full_like(th, -7.42), yc + 0.37 * ct, zc + 0.37 * st], axis=-1)
-    ab1 = np.stack([np.full_like(th, -7.78), yc + 0.25 * ct, zc + 0.25 * st], axis=-1)
+    ab0 = np.stack([np.full_like(th, -7.42), yc + 0.35 * ct, zc + 0.35 * st], axis=-1)
+    ab1 = np.stack([np.full_like(th, -7.78), yc + 0.23 * ct, zc + 0.23 * st], axis=-1)
     ab = loft_rings([ab0, ab1], close_loop=True, cap_start=True, cap_end=True, uv_fn=nozzle_uv)
     return nozzle, ab
 
 
 def build_wing(side: int = 1):
-    """Exact 48 deg LE / -14 deg forward-swept TE clipped diamond wing (span 14.10 m, area ~78 m^2)."""
-    # y=2.05 -> 7.05 (5.00 m exposed half-span)
-    # LE: +2.15 - (y-2.05)*tan(48°) -> -3.40 at tip
-    # TE: -5.85 + (y-2.05)*tan(14°) -> -4.60 at tip (tip chord = 1.20 m!)
-    ys = [2.05, 3.15, 4.45, 5.75, 7.05]
-    thicks = [0.40, 0.31, 0.21, 0.13, 0.072]
+    """Exact 48 deg LE / -14 deg forward-swept TE clipped diamond wing (span 14.10 m, sleek root blend)."""
+    ys = [1.72, 2.95, 4.35, 5.70, 7.05]
+    thicks = [0.38, 0.29, 0.20, 0.125, 0.070]
     z_offs = [0.09, 0.05, 0.01, -0.025, -0.06]
     stations = []
     for y, thk, zo in zip(ys, thicks, z_offs):
-        dy = y - 2.05
-        x_le = 2.15 - dy * math.tan(math.radians(48.0))
+        dy = y - 1.72
+        x_le = 2.48 - dy * math.tan(math.radians(48.0))
         x_te = -5.85 + dy * math.tan(math.radians(14.0))
         stations.append((x_le, side * y, zo, x_le - x_te, thk, 0.011))
     if side < 0:
@@ -495,11 +553,11 @@ def build_wing(side: int = 1):
 
 
 def build_levcon(side: int = 1):
-    """Signature Su-57 pivoting Leading-Edge Vortex Controller ahead of wing root."""
+    """Signature Su-57 pivoting Leading-Edge Vortex Controller ahead of sleek wing root."""
     stations = [
-        (4.95, side * 1.26, 0.25, 2.72, 0.13, 0.004),
-        (3.92, side * 1.76, 0.19, 1.85, 0.095, 0.004),
-        (2.85, side * 2.22, 0.13, 1.00, 0.060, 0.003),
+        (5.00, side * 1.12, 0.25, 2.60, 0.12, 0.004),
+        (3.98, side * 1.56, 0.19, 1.78, 0.090, 0.004),
+        (2.92, side * 1.96, 0.13, 0.96, 0.056, 0.003),
     ]
     if side < 0:
         stations = stations[::-1]
@@ -509,9 +567,9 @@ def build_levcon(side: int = 1):
 def build_hstab(side: int = 1):
     """Low-mounted diamond all-moving horizontal stabilators."""
     stations = [
-        (-5.50, side * 1.98, -0.02, 3.05, 0.14, 0.002),
-        (-6.60, side * 3.25, -0.05, 2.05, 0.10, 0.002),
-        (-7.75, side * 4.72, -0.09, 1.02, 0.062, 0.001),
+        (-5.50, side * 1.76, -0.02, 3.05, 0.14, 0.002),
+        (-6.60, side * 3.10, -0.05, 2.05, 0.10, 0.002),
+        (-7.75, side * 4.65, -0.09, 1.00, 0.060, 0.001),
     ]
     if side < 0:
         stations = stations[::-1]
@@ -519,14 +577,14 @@ def build_hstab(side: int = 1):
 
 
 def build_vstab(side: int = 1):
-    """Sleek all-moving twin vertical stabilizers canted outward 27 deg (tip z = +2.50 m -> 4.60 m total height)."""
+    """Sleek all-moving twin vertical stabilizers canted outward 27 deg atop rear nacelles."""
     cant = math.radians(27.0)
-    y0, z0 = side * 1.86, 0.28
+    y0, z0 = side * 1.62, 0.28
     stations = [
-        (-4.35, 0.00, 2.90, 0.16),
-        (-5.20, 0.85, 2.30, 0.125),
-        (-6.05, 1.70, 1.72, 0.095),
-        (-6.75, 2.49, 1.20, 0.065),
+        (-4.35, 0.00, 2.90, 0.155),
+        (-5.20, 0.85, 2.30, 0.120),
+        (-6.05, 1.70, 1.72, 0.092),
+        (-6.75, 2.49, 1.20, 0.062),
     ]
     rings = []
     for x_le, h, chord, thick in stations:
@@ -549,8 +607,7 @@ def build_vstab(side: int = 1):
 
 
 def build_landing_gear():
-    """Tricycle heavy-duty rough-field undercarriage (exact bottom contact z = -2.10 m)."""
-    # Nose gear (x = +4.85, y = 0, dual nose wheels r = 0.34 like production Su-57!)
+    """Tricycle heavy-duty rough-field undercarriage (exact bottom contact z = -2.10 m, track = 3.52 m)."""
     ng_strut = make_cylinder((4.85, 0.0, -0.44), (4.85, 0.0, -1.76), 0.078, 0.062, n_seg=14)
     ng_brace = make_cylinder((5.55, 0.0, -0.46), (4.85, 0.0, -1.25), 0.036, 0.036, n_seg=10)
     ng_axle  = make_cylinder((4.85, -0.22, -1.76), (4.85, 0.22, -1.76), 0.045, 0.045, n_seg=12)
@@ -561,22 +618,21 @@ def build_landing_gear():
     ng_door  = make_box((4.30, 0.28, -0.82), (5.55, 0.32, -0.44))
     nose_strut = merge_meshes([ng_strut, ng_brace, ng_axle])
 
-    # Main gear (x = -1.65, y = +-1.92, track = 3.84 m, heavy wheels r = 0.49)
     main_l_strut = merge_meshes([
-        make_cylinder((-1.65, 1.48, -0.42), (-1.65, 1.92, -1.61), 0.095, 0.078, n_seg=14),
-        make_cylinder((-2.25, 1.38, -0.46), (-1.65, 1.78, -1.16), 0.045, 0.045, n_seg=10),
-        make_box((-1.75, 1.80, -1.66), (-1.55, 1.98, -1.42)),
+        make_cylinder((-1.65, 1.32, -0.42), (-1.65, 1.76, -1.61), 0.095, 0.078, n_seg=14),
+        make_cylinder((-2.25, 1.24, -0.46), (-1.65, 1.62, -1.16), 0.045, 0.045, n_seg=10),
+        make_box((-1.75, 1.64, -1.66), (-1.55, 1.82, -1.42)),
     ])
-    ml_tire, ml_rim = make_wheel((-1.65, 1.92, -1.61), radius=0.49, width=0.36, n_seg=28)
-    ml_door = make_box((-2.40, 2.24, -0.96), (-0.85, 2.29, -0.48))
+    ml_tire, ml_rim = make_wheel((-1.65, 1.76, -1.61), radius=0.49, width=0.34, n_seg=28)
+    ml_door = make_box((-2.40, 2.02, -0.94), (-0.85, 2.07, -0.46))
 
     main_r_strut = merge_meshes([
-        make_cylinder((-1.65, -1.48, -0.42), (-1.65, -1.92, -1.61), 0.095, 0.078, n_seg=14),
-        make_cylinder((-2.25, -1.38, -0.46), (-1.65, -1.78, -1.16), 0.045, 0.045, n_seg=10),
-        make_box((-1.75, -1.98, -1.66), (-1.55, -1.80, -1.42)),
+        make_cylinder((-1.65, -1.32, -0.42), (-1.65, -1.76, -1.61), 0.095, 0.078, n_seg=14),
+        make_cylinder((-2.25, -1.24, -0.46), (-1.65, -1.62, -1.16), 0.045, 0.045, n_seg=10),
+        make_box((-1.75, -1.82, -1.66), (-1.55, -1.64, -1.42)),
     ])
-    mr_tire, mr_rim = make_wheel((-1.65, -1.92, -1.61), radius=0.49, width=0.36, n_seg=28)
-    mr_door = make_box((-2.40, -2.29, -0.96), (-0.85, -2.24, -0.48))
+    mr_tire, mr_rim = make_wheel((-1.65, -1.76, -1.61), radius=0.49, width=0.34, n_seg=28)
+    mr_door = make_box((-2.40, -2.07, -0.94), (-0.85, -2.02, -0.46))
 
     return {
         "gear_nose_strut": nose_strut,
